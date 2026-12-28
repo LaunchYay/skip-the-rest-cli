@@ -7,7 +7,7 @@ name = "skip-the-rest"
 dynamic = ["version"]
 description = "Find software for a small team and what it costs for your headcount, with the source of each price"
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Skip The Rest" }]
