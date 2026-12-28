@@ -1,0 +1,23 @@
+package:
+  name: skip-the-rest
+  version: "0.1.0"
+source:
+  path: ..
+build:
+  noarch: python
+  number: 0
+  script: python -m pip install . --no-deps --no-build-isolation -vv
+  entry_points:
+    - skip-the-rest = skip_the_rest.cli:main
+requirements:
+  host: [python >=3.9, pip, setuptools >=77]
+  run: [python >=3.9]
+test:
+  commands: [skip-the-rest --version]
+about:
+  home: https://skiptherest.com
+  doc_url: https://skiptherest.com/api
+  dev_url: https://github.com/LaunchYay/skip-the-rest-cli
+  license: MIT
+  license_file: LICENSE
+  summary: Find software for a small team and what it costs for your headcount, with the source of each price
