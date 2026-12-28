@@ -17,7 +17,6 @@ test:
 about:
   home: https://skiptherest.com
   doc_url: https://skiptherest.com/api
-  dev_url: https://github.com/LaunchYay/skip-the-rest-cli
   license: MIT
   license_file: LICENSE
   summary: Find software for a small team and what it costs for your headcount, with the source of each price
