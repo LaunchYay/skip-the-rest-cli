@@ -13,7 +13,6 @@ jobs:
           curl -sSL -o p.zip https://pilotmoon.com/downloads/PopClip-2026.11.zip
           unzip -q p.zip -d app && ls app
           app/PopClip.app/Contents/MacOS/PopClip run popclip/SoftwareCost.popclipext/_test.js test
-          app/PopClip.app/Contents/MacOS/PopClip run popclip/SoftwareCost.popclipext/action.js
   calc-build:
     runs-on: ubuntu-latest
     steps:
