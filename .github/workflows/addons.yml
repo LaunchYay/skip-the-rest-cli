@@ -1,0 +1,57 @@
+name: add-ons
+on:
+  push:
+    paths: ["popclip/**", "libreoffice/**", ".github/workflows/addons.yml"]
+permissions:
+  contents: read
+jobs:
+  popclip:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          curl -sSL -o p.zip https://pilotmoon.com/downloads/PopClip-2026.11.zip
+          unzip -q p.zip -d app && ls app
+          app/PopClip.app/Contents/MacOS/PopClip run popclip/test/harness.js test
+  calc-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: sudo apt-get update -q && sudo apt-get install -yq libreoffice-calc python3-uno libreoffice-script-provider-python libreoffice-dev
+      - run: |
+          cd libreoffice
+          W=$(ls /usr/lib/libreoffice/sdk/bin/unoidl-write /usr/lib/libreoffice/program/unoidl-write 2>/dev/null | head -1); echo "$W"
+          "$W" /usr/lib/libreoffice/program/types.rdb /usr/lib/libreoffice/program/types/offapi.rdb XSoftwareCost.idl softwarecost.rdb
+          python3 build.py
+          unopkg add skip-the-rest-calc.oxt && unopkg list
+          python3 try_calc.py soffice
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: calc
+          path: libreoffice/skip-the-rest-calc.oxt
+  calc-mac:
+    needs: calc-build
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with: {name: calc}
+      - run: |
+          brew install --cask libreoffice
+          A=/Applications/LibreOffice.app/Contents
+          $A/MacOS/unopkg add skip-the-rest-calc.oxt
+          $A/Resources/python libreoffice/try_calc.py $A/MacOS/soffice
+  calc-windows:
+    needs: calc-build
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with: {name: calc}
+      - run: choco install libreoffice-fresh -y --no-progress
+      - shell: bash
+        run: |
+          A="/c/Program Files/LibreOffice/program"
+          "$A/unopkg.com" add skip-the-rest-calc.oxt
+          "$A/python.exe" libreoffice/try_calc.py "$A/soffice.exe"
