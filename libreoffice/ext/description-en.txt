@@ -1,0 +1,2 @@
+Type =SOFTWARE_COST("Toggl";8) in a cell and see what the tool costs a month for 8 people. SOFTWARE_COST_INFO gives what stands behind it: the plan, the currency, the maker's page and the day the price was seen there.
+It knows the tools listed on skiptherest.com, picked for small teams, not every tool there is. The names and numbers in these functions go to skiptherest.com; nothing else in your sheet does.
