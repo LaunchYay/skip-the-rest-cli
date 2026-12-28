@@ -14,7 +14,7 @@ ANSWERS = {
                         "sum": [{"says": "8 people at $5"}], "with_more_or_less": []}),
     "/api/find": (200, {"says": "Of 3 tools 1 fits.", "for": "4 people, for $30 a month at most",
                         "first": [{"name": "Bad\x1b[31mName", "costs": {"says": "free", "plan": "Free"}}]}),
-    "/api/tool": (404, {"error": "We don't have that one."}),
+    "/api/tool": (404, {"error": "We don't have that one. submit takes one that is missing, by the address of its site."}),
     "/api/changed": (429, {}),
     "/api/kinds": (500, "broken"),
 }
@@ -74,6 +74,16 @@ class Commands(unittest.TestCase):
             code, o, e = self.run_it(*argv)
             self.assertEqual((code, o), (1, ""))
             self.assertIn(words, e)
+
+    def test_no_word_of_a_command_that_is_not_there(self):
+        _, _, e = self.run_it("tool", "x")
+        self.assertNotIn("submit", e)
+        self.assertIn("/for-makers", e)
+
+    def test_no_changes(self):
+        with contextlib.redirect_stdout(io.StringIO()) as o:
+            cli.say_changed({"since": "2027-01-01", "changes": []})
+        self.assertEqual(o.getvalue(), "No changes on record from 2027-01-01 on.\n")
 
     def test_no_connection(self):
         site, cli.SITE = cli.SITE, "http://127.0.0.1:9"
