@@ -61,6 +61,9 @@ def message(data):
     if more:
         names = [m.get("tool") or m.get("name") or "" if isinstance(m, dict) else str(m) for m in more]
         error += " Did you mean: " + ", ".join(n for n in names if n) + "?"
+    # The API's own hint speaks of a tool for assistants that this command doesn't have.
+    error = re.sub(r"\bsubmit takes one that is missing\b[^.]*\.",
+                   f"Its maker can hand it in at {SITE}/for-makers.", str(error))
     return clean(error)
 
 
@@ -189,7 +192,7 @@ def say_kinds(d):
 def say_changed(d):
     changes = d.get("changes") or []
     if not changes:
-        out(f"Nothing changed since {d.get('since')}.")
+        out(f"No changes on record from {d.get('since')} on.")
     for c in changes:
         out(c.get("says") or json.dumps(c, ensure_ascii=False))
 
