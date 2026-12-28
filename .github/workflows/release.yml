@@ -41,9 +41,11 @@ jobs:
       - uses: conda-incubator/setup-miniconda@v3
         with:
           miniforge-version: latest
+          channels: conda-forge
+          conda-remove-defaults: "true"
           python-version: "3.12"
       - run: conda install -y -c conda-forge conda-build anaconda-client
-      - run: conda build conda --output-folder out
+      - run: conda-build conda --output-folder out -c conda-forge --override-channels
       - run: anaconda --token "$TOKEN" upload --skip-existing out/noarch/skip-the-rest-*
         env:
           TOKEN: ${{ secrets.ANACONDA_TOKEN }}
