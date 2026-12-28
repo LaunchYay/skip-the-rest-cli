@@ -10,8 +10,8 @@ build:
   entry_points:
     - skip-the-rest = skip_the_rest.cli:main
 requirements:
-  host: [python >=3.9, pip, setuptools >=77]
-  run: [python >=3.9]
+  host: [python >=3.10, pip, setuptools >=77]
+  run: [python >=3.10]
 test:
   commands: [skip-the-rest --version]
 about:
