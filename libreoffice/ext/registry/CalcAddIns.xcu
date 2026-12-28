@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<oor:component-data xmlns:oor="http://openoffice.org/2001/registry" xmlns:xs="http://www.w3.org/2001/XMLSchema" oor:name="CalcAddIns" oor:package="org.openoffice.Office">
+<node oor:name="AddInInfo">
+ <node oor:name="com.skiptherest.calc.SoftwareCost" oor:op="replace">
+  <node oor:name="AddInFunctions">
+   <node oor:name="softwareCost" oor:op="replace">
+    <prop oor:name="DisplayName"><value xml:lang="en">SOFTWARE_COST</value></prop>
+    <prop oor:name="Description"><value xml:lang="en">What a software tool costs a month for a number of people, in the currency its maker asks. Asks skiptherest.com.</value></prop>
+    <prop oor:name="Category"><value>Add-In</value></prop>
+    <node oor:name="Parameters">
+     <node oor:name="tool" oor:op="replace">
+      <prop oor:name="DisplayName"><value xml:lang="en">Tool</value></prop>
+      <prop oor:name="Description"><value xml:lang="en">Name of the tool, such as "Toggl" or "Acuity Scheduling".</value></prop>
+     </node>
+     <node oor:name="people" oor:op="replace">
+      <prop oor:name="DisplayName"><value xml:lang="en">People</value></prop>
+      <prop oor:name="Description"><value xml:lang="en">How many people use it. 1 when left out.</value></prop>
+     </node>
+    </node>
+   </node>
+   <node oor:name="softwareCostInfo" oor:op="replace">
+    <prop oor:name="DisplayName"><value xml:lang="en">SOFTWARE_COST_INFO</value></prop>
+    <prop oor:name="Description"><value xml:lang="en">What stands behind that cost: the plan, the currency, the maker's page or the day the price was seen there.</value></prop>
+    <prop oor:name="Category"><value>Add-In</value></prop>
+    <node oor:name="Parameters">
+     <node oor:name="tool" oor:op="replace">
+      <prop oor:name="DisplayName"><value xml:lang="en">Tool</value></prop>
+      <prop oor:name="Description"><value xml:lang="en">Name of the tool.</value></prop>
+     </node>
+     <node oor:name="people" oor:op="replace">
+      <prop oor:name="DisplayName"><value xml:lang="en">People</value></prop>
+      <prop oor:name="Description"><value xml:lang="en">How many people use it. 1 when left out.</value></prop>
+     </node>
+     <node oor:name="what" oor:op="replace">
+      <prop oor:name="DisplayName"><value xml:lang="en">What</value></prop>
+      <prop oor:name="Description"><value xml:lang="en">One of: name, plan, currency, words, maker, seen, page. The plan when left out.</value></prop>
+     </node>
+    </node>
+   </node>
+  </node>
+ </node>
+</node>
+</oor:component-data>
