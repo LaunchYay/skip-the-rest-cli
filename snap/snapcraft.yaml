@@ -1,0 +1,37 @@
+name: skip-the-rest
+adopt-info: skip-the-rest
+title: Skip The Rest
+summary: Find the software that fits, and what it costs for your team
+description: |
+  Which online software fits a kind of work, a number of people and a budget.
+  Each price comes with the maker's own page and the day it was last seen there.
+
+      skip-the-rest find invoicing for 4 people
+      skip-the-rest cost "Acuity Scheduling" -n 20
+      skip-the-rest compare acuity-scheduling booksy -n 6
+
+  It asks the public API of skiptherest.com. No key and no account.
+website: https://skiptherest.com
+source-code: https://github.com/LaunchYay/skip-the-rest-cli
+issues: https://github.com/LaunchYay/skip-the-rest-cli/issues
+license: MIT
+icon: snap/icon.png
+base: core24
+grade: stable
+confinement: strict
+platforms:
+  amd64:
+  arm64:
+
+apps:
+  skip-the-rest:
+    command: bin/skip-the-rest
+    plugs: [network]
+
+parts:
+  skip-the-rest:
+    plugin: python
+    source: .
+    override-pull: |
+      craftctl default
+      craftctl set version="$(sed -n 's/^__version__ = "\(.*\)"/\1/p' src/skip_the_rest/__init__.py)"
