@@ -1,0 +1,6 @@
+module com { module skiptherest { module calc {
+  interface XSoftwareCost {
+    any softwareCost( [in] any tool, [in] any people );
+    any softwareCostInfo( [in] any tool, [in] any people, [in] any what );
+  };
+}; }; };
