@@ -22,7 +22,9 @@ with sync_playwright() as pw:
             p.add_init_script(TAB % site); p.set_viewport_size({'width': 330, 'height': 520})
             p.goto(f'chrome-extension://{ID}/popup.html'); p.wait_for_timeout(500)
             before = list(asked); box = p.input_value('#tool')
-            p.screenshot(path=f'shots/{scheme}-start-{people}.png')
+            for _ in range(3):
+                try: p.wait_for_timeout(700); p.screenshot(path=f'shots/{scheme}-start-{people}.png', full_page=True); break
+                except Exception as e: print('picture', str(e)[:80])
             if must is None:
                 p.fill('#tool', 'https://www.toggl.com/pricing'); must = 'Toggl'
             p.fill('#people', str(people)); p.click('button[type=submit]'); wait(p)
