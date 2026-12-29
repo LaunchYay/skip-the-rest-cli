@@ -1,0 +1,28 @@
+name: firefox extension
+on:
+  push:
+    paths: ["browser/**", ".github/workflows/firefox.yml"]
+permissions:
+  contents: read
+jobs:
+  try:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+      - run: python3 browser/firefox/make.py
+      - name: Mozilla's own check
+        run: npx --yes addons-linter@latest team-cost-firefox.zip
+      - name: in Firefox itself
+        run: |
+          sudo apt-get update -q && sudo DEBIAN_FRONTEND=noninteractive apt-get install -yq imagemagick xvfb
+          python3 -m venv v && v/bin/pip install -q selenium
+          firefox --version
+          timeout 200 xvfb-run -a -s '-screen 0 1100x760x24' v/bin/python browser/firefox/try.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: firefox
+          path: |
+            shots
+            team-cost-firefox.zip
