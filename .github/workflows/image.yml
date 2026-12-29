@@ -1,0 +1,52 @@
+name: image
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/image.yml', 'Dockerfile', 'src/**']
+    branches: [main]
+permissions:
+  contents: read
+  packages: write
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          echo "V=$(sed -n 's/__version__ = "\(.*\)"/\1/p' src/skip_the_rest/__init__.py)" >> "$GITHUB_ENV"
+          echo "NOW=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV"
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          provenance: false
+          push: true
+          tags: |
+            ghcr.io/launchyay/skip-the-rest:${{ env.V }}
+            ghcr.io/launchyay/skip-the-rest:latest
+          outputs: type=image,oci-mediatypes=true
+          annotations: |
+            index:org.opencontainers.image.title=Skip The Rest
+            index:org.opencontainers.image.created=${{ env.NOW }}
+            index:org.opencontainers.image.version=${{ env.V }}
+            index:org.opencontainers.image.description=Find software for a small team and what it costs for your headcount, with the source of each price
+            index:org.opencontainers.image.url=https://skiptherest.com
+            index:org.opencontainers.image.documentation=https://skiptherest.com/api
+            index:org.opencontainers.image.vendor=Skip The Rest
+            index:org.opencontainers.image.licenses=MIT
+            index:io.artifacthub.package.license=MIT
+            index:io.artifacthub.package.readme-url=https://raw.githubusercontent.com/LaunchYay/skip-the-rest-mcp/main/docker/README.md
+            index:io.artifacthub.package.logo-url=https://raw.githubusercontent.com/LaunchYay/skip-the-rest-mcp/main/icon.png
+            index:io.artifacthub.package.keywords=software comparison,software finder,small teams,pricing,cli
+            index:io.artifacthub.package.maintainers=[{"name":"Skip The Rest","email":"hello@skiptherest.com"}]
+      - run: |
+          docker buildx imagetools inspect "ghcr.io/launchyay/skip-the-rest:$V"
+          docker run --rm "ghcr.io/launchyay/skip-the-rest:$V" kinds
+          docker run --rm "ghcr.io/launchyay/skip-the-rest:$V" cost calendly -n 5
