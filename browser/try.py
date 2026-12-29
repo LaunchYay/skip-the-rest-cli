@@ -22,11 +22,13 @@ with sync_playwright() as pw:
             p.add_init_script(TAB % site); p.set_viewport_size({'width': 330, 'height': 520})
             p.goto(f'chrome-extension://{ID}/popup.html'); p.wait_for_timeout(500)
             before = list(asked); box = p.input_value('#tool')
+            p.screenshot(path=f'shots/{scheme}-start-{people}.png')
             if must is None:
                 p.fill('#tool', 'https://www.toggl.com/pricing'); must = 'Toggl'
             p.fill('#people', str(people)); p.click('button[type=submit]'); wait(p)
             t = p.inner_text('#answer').replace('\n', ' | '); ok = must in t and not before
             if must == 'Which one':
+                p.screenshot(path=f'shots/{scheme}-list.png', full_page=True)
                 p.get_by_role('button', name='Zoho Books').click(); p.wait_for_timeout(2500); t2 = p.inner_text('#answer').replace('\n', ' | '); ok = ok and 'Zoho Books, for' in t2; t += ' ==> ' + t2
             bad += not ok; print('OK ' if ok else 'BAD', site, '| box', box, '| before the press', before, '|', len(asked), 'asked |', t[:420])
             p.screenshot(path=f"shots/{scheme}-{must.split()[0].lower()}-{people}.png", full_page=True); p.close()
