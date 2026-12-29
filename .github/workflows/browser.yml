@@ -11,6 +11,14 @@ jobs:
       - uses: actions/checkout@v5
       - run: pip install -q playwright && playwright install --with-deps chromium
       - run: xvfb-run -a python browser/try.py
+      - name: the same in Opera
+        if: always()
+        run: |
+          curl -fsSL https://deb.opera.com/archive.key | sudo gpg --dearmor -o /usr/share/keyrings/opera.gpg
+          echo "deb [signed-by=/usr/share/keyrings/opera.gpg] https://deb.opera.com/opera-stable/ stable non-free" | sudo tee /etc/apt/sources.list.d/opera.list
+          sudo apt-get update -q && sudo DEBIAN_FRONTEND=noninteractive apt-get install -yq opera-stable
+          opera --version
+          BROWSER=$(which opera) OUT=shots/opera xvfb-run -a python browser/try.py
       - run: cd browser/team-cost && zip -r ../../team-cost.zip . -x README.md
         if: always()
       - uses: actions/upload-artifact@v4
