@@ -9,7 +9,7 @@ m['browser_specific_settings'] = {
         # What leaves the browser, and only after the press: the site or name in the box, and the number of people.
         'data_collection_permissions': {'required': ['browsingActivity']},
     },
-    'gecko_android': {'strict_min_version': '142.0'},
+    # Not for Firefox on Android: it has not been tried there.
 }
 with zipfile.ZipFile(OUT, 'w', zipfile.ZIP_DEFLATED) as z:
     z.writestr('manifest.json', json.dumps(m, indent=2) + '\n')
