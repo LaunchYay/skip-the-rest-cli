@@ -7,6 +7,7 @@ permissions:
 jobs:
   try:
     runs-on: ubuntu-latest
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v5
       - run: pip install -q playwright && playwright install --with-deps chromium
@@ -16,9 +17,9 @@ jobs:
         run: |
           curl -fsSL https://deb.opera.com/archive.key | sudo gpg --dearmor -o /usr/share/keyrings/opera.gpg
           echo "deb [signed-by=/usr/share/keyrings/opera.gpg] https://deb.opera.com/opera-stable/ stable non-free" | sudo tee /etc/apt/sources.list.d/opera.list
-          sudo apt-get update -q && sudo DEBIAN_FRONTEND=noninteractive apt-get install -yq opera-stable gsettings-desktop-schemas dbus-x11
+          sudo apt-get update -q && sudo DEBIAN_FRONTEND=noninteractive apt-get install -yq opera-stable gsettings-desktop-schemas dbus-x11 imagemagick
           opera --version
-          BROWSER=$(which opera) OUT=shots/opera xvfb-run -a python browser/try.py
+          timeout 150 xvfb-run -a -s '-screen 0 1100x760x24' python browser/try_opera.py
       - run: cd browser/team-cost && zip -r ../../team-cost.zip . -x README.md
         if: always()
       - uses: actions/upload-artifact@v4
