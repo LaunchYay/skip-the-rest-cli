@@ -11,6 +11,8 @@ m['browser_specific_settings'] = {
     },
     # Not for Firefox on Android: it has not been tried there.
 }
+# It keeps the number of people, and nothing may be kept from a private window.
+m['incognito'] = 'not_allowed'
 with zipfile.ZipFile(OUT, 'w', zipfile.ZIP_DEFLATED) as z:
     z.writestr('manifest.json', json.dumps(m, indent=2) + '\n')
     for name in ('popup.html', 'popup.css', 'popup.js', *sorted('icons/' + i for i in os.listdir(f'{SRC}/icons'))):
