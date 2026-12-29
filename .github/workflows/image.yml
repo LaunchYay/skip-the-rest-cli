@@ -1,6 +1,8 @@
 name: image
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '17 5 3 * *'  # once a month, for the newest system packages
   push:
     paths: ['.github/workflows/image.yml', 'Dockerfile', 'src/**']
     branches: [main]
@@ -25,6 +27,7 @@ jobs:
       - uses: docker/build-push-action@v6
         with:
           context: .
+          pull: true
           platforms: linux/amd64,linux/arm64
           provenance: false
           push: true
