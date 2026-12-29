@@ -5,6 +5,10 @@ EXT = os.path.abspath('browser/team-cost'); os.makedirs('shots', exist_ok=True)
 # A popup can't be opened by a click from a test, so it is opened as a page and told which tab is active.
 TAB = "chrome.tabs.query = async () => [{url: %r}];"
 bad = 0
+def wait(p):
+    for _ in range(80):
+        p.wait_for_timeout(250); t = p.inner_text('#answer')
+        if t and 'One moment' not in t: return
 with sync_playwright() as pw:
     for scheme in ('light', 'dark'):
         c = pw.chromium.launch_persistent_context('', headless=False, color_scheme=scheme, device_scale_factor=2,
@@ -20,7 +24,7 @@ with sync_playwright() as pw:
             before = list(asked); box = p.input_value('#tool')
             if must is None:
                 p.fill('#tool', 'https://www.toggl.com/pricing'); must = 'Toggl'
-            p.fill('#people', str(people)); p.click('button[type=submit]'); p.wait_for_function("document.querySelector('#answer').innerText && !/One moment/.test(document.querySelector('#answer').innerText)")
+            p.fill('#people', str(people)); p.click('button[type=submit]'); wait(p)
             t = p.inner_text('#answer').replace('\n', ' | '); ok = must in t and not before
             if must == 'Which one':
                 p.get_by_role('button', name='Zoho Books').click(); p.wait_for_timeout(2500); t2 = p.inner_text('#answer').replace('\n', ' | '); ok = ok and 'Zoho Books, for' in t2; t += ' ==> ' + t2
