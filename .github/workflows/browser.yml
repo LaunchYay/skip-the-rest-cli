@@ -1,0 +1,22 @@
+name: browser extension
+on:
+  push:
+    paths: ["browser/**", ".github/workflows/browser.yml"]
+permissions:
+  contents: read
+jobs:
+  try:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: pip install -q playwright && playwright install --with-deps chromium
+      - run: xvfb-run -a python browser/try.py
+      - run: cd browser/team-cost && zip -r ../../team-cost.zip . -x README.md
+        if: always()
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser
+          path: |
+            shots
+            team-cost.zip
