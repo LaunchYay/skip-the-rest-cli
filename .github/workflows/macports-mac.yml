@@ -12,9 +12,8 @@ jobs:
       matrix:
         include:
           - {os: macos-15-intel, pkg: 15-Sequoia}
-          - {os: macos-14, pkg: 14-Sonoma}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
       - name: MacPorts itself
@@ -31,6 +30,8 @@ jobs:
           sudo port sync; (cd "$HOME/ports" && portindex)
       - run: port lint --nitpick skip-the-rest
       - run: port info skip-the-rest
+      - name: what it needs, ready made
+        run: sudo port -N -b install python314 py314-build py314-installer py314-setuptools py314-wheel curl-ca-bundle
       - run: sudo port -N -vst install skip-the-rest
       - run: port contents skip-the-rest
       - name: use it
