@@ -1,0 +1,39 @@
+name: macports-mac
+on:
+  workflow_dispatch:
+  push:
+    paths: ['macports/**', '.github/workflows/macports-mac.yml']
+permissions:
+  contents: read
+jobs:
+  port:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: macos-15-intel, pkg: 15-Sequoia}
+          - {os: macos-14, pkg: 14-Sonoma}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - name: MacPorts itself
+        run: |
+          sw_vers; uname -m; xcodebuild -version || true
+          curl -fsSLO https://github.com/macports/macports-base/releases/download/v2.12.7/MacPorts-2.12.7-${{ matrix.pkg }}.pkg
+          sudo installer -pkg MacPorts-2.12.7-${{ matrix.pkg }}.pkg -target /
+          echo /opt/local/bin >> "$GITHUB_PATH"; echo /opt/local/sbin >> "$GITHUB_PATH"
+      - name: our port first, then the others
+        run: |
+          mkdir -p "$HOME/ports/www/skip-the-rest"; cp macports/Portfile "$HOME/ports/www/skip-the-rest/"
+          chmod a+rx "$HOME" "$HOME/ports" "$HOME/ports/www" "$HOME/ports/www/skip-the-rest"
+          printf 'file://%s [nosync]\nrsync://rsync.macports.org/macports/release/tarballs/ports.tar.gz [default]\n' "$HOME/ports" | sudo tee /opt/local/etc/macports/sources.conf
+          sudo port sync; (cd "$HOME/ports" && portindex)
+      - run: port lint --nitpick skip-the-rest
+      - run: port info skip-the-rest
+      - run: sudo port -N -vst install skip-the-rest
+      - run: port contents skip-the-rest
+      - name: use it
+        run: |
+          skip-the-rest --help
+          skip-the-rest cost calendly -n 7
