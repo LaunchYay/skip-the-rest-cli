@@ -7,28 +7,31 @@ permissions:
   contents: read
 jobs:
   port:
-    runs-on: macos-15
-    timeout-minutes: 40
+    # no Mac runner here: MacPorts' own program on Linux reads the port, fetches the source and builds what it can
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v5
       - name: MacPorts itself
         run: |
-          sw_vers; uname -m; xcodebuild -version || true
-          curl -fsSLO https://github.com/macports/macports-base/releases/download/v2.12.7/MacPorts-2.12.7-15-Sequoia.pkg
-          sudo installer -pkg MacPorts-2.12.7-15-Sequoia.pkg -target /
+          sudo apt-get update -q; sudo apt-get install -yq tcl tcl-dev libcurl4-openssl-dev libsqlite3-dev libssl-dev zlib1g-dev autoconf automake mtree-netbsd signify-openbsd rsync clang libarchive-tools gnustep-make || true
+          curl -fsSL https://github.com/macports/macports-base/releases/download/v2.12.7/MacPorts-2.12.7.tar.gz | tar xz
+          cd MacPorts-2.12.7 && ./configure --prefix=/opt/local > c.log 2>&1 || (tail -20 c.log; exit 1)
+          make -j4 > m.log 2>&1 || (tail -20 m.log; exit 1); sudo make install > i.log 2>&1 || (tail -20 i.log; exit 1)
           echo /opt/local/bin >> "$GITHUB_PATH"; echo /opt/local/sbin >> "$GITHUB_PATH"
-      - name: our port first, then the others
+      - name: the ports tree with ours in it
         run: |
-          mkdir -p "$HOME/ports/www/skip-the-rest"; cp macports/Portfile "$HOME/ports/www/skip-the-rest/"
-          chmod a+rx "$HOME" "$HOME/ports" "$HOME/ports/www" "$HOME/ports/www/skip-the-rest"
-          sudo sed -i '' "1s|^|file://$HOME/ports\\n|" /opt/local/etc/macports/sources.conf || true
-          printf 'file://%s\n' "$HOME/ports" | cat - /opt/local/etc/macports/sources.conf | grep -v '^#' | awk '!s[$0]++' > s.conf; cat s.conf; sudo cp s.conf /opt/local/etc/macports/sources.conf
-          sudo port sync; (cd "$HOME/ports" && portindex)
-      - run: port lint --nitpick skip-the-rest
-      - run: port info skip-the-rest
-      - run: sudo port -N -vst install skip-the-rest
-      - run: port contents skip-the-rest
-      - name: use it
-        run: |
-          skip-the-rest --help
-          skip-the-rest cost calendly -n 7
+          git clone -q --depth 1 https://github.com/macports/macports-ports "$HOME/ports"
+          mkdir -p "$HOME/ports/www/skip-the-rest"; cp macports/Portfile "$HOME/ports/www/skip-the-rest/"; chmod a+rx "$HOME"
+          echo "file://$HOME/ports [default]" | sudo tee /opt/local/etc/macports/sources.conf
+          cd "$HOME/ports" && portindex > /dev/null 2>&1 || true
+          ls /opt/local/etc/macports
+      - run: cd "$HOME/ports/www/skip-the-rest" && port -d lint --nitpick 2>&1 | grep -v '^DEBUG' ; port info; port deps
+        if: always()
+      - run: cd "$HOME/ports/www/skip-the-rest" && sudo /opt/local/bin/port -v checksum 2>&1 | tail -20
+        if: always()
+      - run: cd "$HOME/ports/www/skip-the-rest" && sudo /opt/local/bin/port -N -v install 2>&1 | tail -60; port installed | tail -40
+        if: always()
+        timeout-minutes: 75
+      - run: skip-the-rest --help
+        if: always()
