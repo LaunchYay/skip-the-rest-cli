@@ -1,0 +1,28 @@
+name: slackware
+on:
+  workflow_dispatch:
+  push:
+    paths: ['slackware/**', '.github/workflows/slackware.yml']
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: build, check and use it in Slackware 15.0
+        run: |
+          docker run --rm -v "$PWD/slackware:/w:ro" aclemons/slackware:15.0-full bash -exc '
+            cat /etc/slackware-version; python3 --version
+            cp -r /w/skip-the-rest /root/skip-the-rest; cd /root/skip-the-rest; . ./skip-the-rest.info
+            wget -q "$DOWNLOAD"; echo "$MD5SUM  $(basename $DOWNLOAD)" | md5sum -c
+            bash skip-the-rest.SlackBuild
+            cd /root; git clone -q --depth 1 https://github.com/SlackBuildsOrg/slackbuilds sb || true
+            cp -r sb/system/sbo-maintainer-tools /root/smt; cd /root/smt; . ./sbo-maintainer-tools.info
+            wget -q $DOWNLOAD; bash sbo-maintainer-tools.SlackBuild > /root/smt.log 2>&1 || tail -20 /root/smt.log
+            upgradepkg --install-new /tmp/sbo-maintainer-tools*.t?z > /dev/null
+            cd /root/skip-the-rest; rm -f *.tar.gz; sbolint . ; sbopkglint /tmp/skip-the-rest-*.tgz || true
+            upgradepkg --install-new /tmp/skip-the-rest-*.tgz; ls -l /usr/bin/skip-the-rest
+            skip-the-rest --help
+            skip-the-rest cost "Acuity Scheduling" -n 20; skip-the-rest find invoicing for 4 people | head -20; skip-the-rest kinds --json | python3 -m json.tool > /dev/null
+          '
